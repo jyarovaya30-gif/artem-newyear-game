@@ -24,10 +24,12 @@
         #progress { background: #10b981; width: 0%; height: 100%; transition: width 0.1s; }
 
         /* Игровое поле */
-        #play-area { position: relative; width: 100%; height: 350px; background: #0f172a; border-radius: 15px; overflow: hidden; margin-top: 10px; border: 1px solid #334155; }
-        #artem { position: absolute; width: 80px; height: 80px; border-radius: 50%; object-fit: cover; cursor: grab; z-index: 10; border: 3px solid #fbbf24; touch-action: none; left: 10px; top: 130px; box-shadow: 0 0 15px rgba(251, 191, 36, 0.5); }
+        #play-area { position: relative; width: 100%; height: 400px; background: #0f172a; border-radius: 15px; overflow: hidden; margin-top: 10px; border: 1px solid #334155; }
+        #artem { position: absolute; width: 50px; height: 50px; border-radius: 50%; object-fit: cover; cursor: grab; z-index: 10; border: 2px solid #fbbf24; touch-action: none; left: 10px; top: 175px; box-shadow: 0 0 15px rgba(251, 191, 36, 0.5); }
         #artem:active { cursor: grabbing; }
-        #target { position: absolute; right: 10px; top: 120px; font-size: 70px; z-index: 5; }
+        #target { position: absolute; right: 15px; top: 160px; font-size: 80px; z-index: 5; display: flex; justify-content: center; align-items: center; width: 90px; height: 90px; }
+        
+        /* Препятствия */
         .obstacle { position: absolute; font-size: 40px; z-index: 2; user-select: none; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.5)); }
 
         /* Викторина */
@@ -48,8 +50,8 @@
     <!-- ЭКРАН 1: Загрузка -->
     <div id="screen-loading" class="screen active">
         <h1>Загрузка Артёма...</h1>
-        <!-- https://drive.google.com/uc?export=view&id=1jCIfnoJCIT9XdLnoB_95U5LSmyiFi_1z -->
-        <img src="https://drive.google.com/uc?export=view&id=1jCIfnoJCIT9XdLnoB_95U5LSmyiFi_1z" style="max-width: 100%; max-height: 180px; border-radius: 10px; object-fit: cover;">
+        <!-- ЗАМЕНИ ССЫЛКУ НА ФОТО В ФОЛЬГЕ -->
+        <img src="ВСТАВЬ_ССЫЛКУ_НА_ФОТО_В_ФОЛЬГЕ" style="max-width: 100%; max-height: 180px; border-radius: 10px; object-fit: cover;">
         <div class="progress-bar"><div id="progress"></div></div>
         <div id="loading-text" style="height: 40px; font-size: 0.9em; font-family: monospace;">Инициализация...</div>
     </div>
@@ -57,21 +59,21 @@
     <!-- ЭКРАН 2: Перетаскивание -->
     <div id="screen-drag" class="screen">
         <h2>Задание 1: Дотащи себя до ёлки</h2>
-        <p style="font-size: 0.9em;">Зажми своё фото и тащи к ёлке. Обходи мандарины и бургеры!</p>
+        <p style="font-size: 0.9em; margin-bottom: 5px;">Зажми своё фото и веди его змейкой к ёлке!</p>
         
         <div id="play-area">
             <div id="target">🎄</div>
-            <!-- https://drive.google.com/uc?export=view&id=1ay9IWeexKmK4jhW6dUkvfDWyfw1VbFW4 -->
-            <img src="https://drive.google.com/uc?export=view&id=1ay9IWeexKmK4jhW6dUkvfDWyfw1VbFW4" id="artem" draggable="false">
+            <!-- ЗАМЕНИ ССЫЛКУ НА ФОТО С ЕДОЙ -->
+            <img src="ВСТАВЬ_ССЫЛКУ_НА_ФОТО_С_ЕДОЙ" id="artem" draggable="false">
             
-            <!-- Препятствия -->
-            <div class="obstacle" style="left: 30%; top: 20%;">🍊</div>
-            <div class="obstacle" style="left: 55%; top: 60%;">🍔</div>
-            <div class="obstacle" style="left: 40%; top: 50%;">🍊</div>
-            <div class="obstacle" style="left: 65%; top: 25%;">🍔</div>
-            <div class="obstacle" style="left: 25%; top: 70%;">🍊</div>
+            <!-- Препятствия (расставлены змейкой) -->
+            <div class="obstacle" style="left: 15%; top: 25%;">🍊</div>
+            <div class="obstacle" style="left: 30%; top: 50%;">🍔</div>
+            <div class="obstacle" style="left: 45%; top: 25%;">🍊</div>
+            <div class="obstacle" style="left: 60%; top: 65%;">🍔</div>
+            <div class="obstacle" style="left: 75%; top: 35%;">🍊</div>
         </div>
-        <p id="drag-status" style="color: #fbbf24; font-weight: bold; height: 20px;"></p>
+        <p id="drag-status" style="color: #fbbf24; font-weight: bold; height: 20px; margin-top: 5px;"></p>
     </div>
 
     <!-- ЭКРАН 3: Викторина -->
@@ -188,7 +190,7 @@
             if (aRect.left < oRect.right && aRect.right > oRect.left && aRect.top < oRect.bottom && aRect.bottom > oRect.top) {
                 status.innerText = "Ой! Препятствие отбросило тебя назад!";
                 artem.style.left = '10px';
-                artem.style.top = '130px';
+                artem.style.top = '175px';
                 setTimeout(() => { status.innerText = ""; }, 2000);
             }
         });
