@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Новогодний Квест Артёма</title>
+    <style>
+        body { margin: 0; padding: 0; background: #0f172a; color: white; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        #game-container { width: 95%; max-width: 500px; background: #1e293b; border-radius: 20px; padding: 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); position: relative; border: 2px solid #3b82f6; box-sizing: border-box; }
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        
+        h1, h2 { color: #60a5fa; font-size: 1.4em; margin-top: 0; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        h2 { color: #fbbf24; }
+        p { font-size: 1em; line-height: 1.4; }
+        
+        button { background: #3b82f6; color: white; border: none; padding: 15px; font-size: 1.1em; border-radius: 10px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 15px; transition: 0.2s; }
+        button:active { transform: scale(0.95); }
+        .btn-green { background: #10b981; }
+
+        /* Прогресс бар */
+        .progress-bar { background: #334155; height: 20px; border-radius: 10px; margin: 15px 0; overflow: hidden; }
+        #progress { background: #10b981; width: 0%; height: 100%; transition: width 0.1s; }
+
+        /* Игровое поле */
+        #play-area { position: relative; width: 100%; height: 350px; background: #0f172a; border-radius: 15px; overflow: hidden; margin-top: 10px; border: 1px solid #334155; }
+        #artem { position: absolute; width: 80px; height: 80px; border-radius: 50%; object-fit: cover; cursor: grab; z-index: 10; border: 3px solid #fbbf24; touch-action: none; left: 10px; top: 130px; box-shadow: 0 0 15px rgba(251, 191, 36, 0.5); }
+        #artem:active { cursor: grabbing; }
+        #target { position: absolute; right: 10px; top: 120px; font-size: 70px; z-index: 5; }
+        .obstacle { position: absolute; font-size: 40px; z-index: 2; user-select: none; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.5)); }
+
+        /* Викторина */
+        .quiz-option { display: block; width: 100%; padding: 12px; margin: 8px 0; background: #334155; border: 2px solid #475569; border-radius: 10px; color: white; font-size: 0.95em; cursor: pointer; text-align: left; box-sizing: border-box; transition: 0.2s; }
+        .quiz-option.correct { background: #10b981; border-color: #10b981; }
+        .quiz-option.wrong { background: #ef4444; border-color: #ef4444; animation: shake 0.4s; }
+        
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        
+        .confetti { position: absolute; width: 10px; height: 10px; background: #fbbf24; animation: fall linear forwards; z-index: 100; }
+        @keyframes fall { to { transform: translateY(100vh) rotate(720deg); } }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    
+    <!-- ЭКРАН 1: Загрузка -->
+    <div id="screen-loading" class="screen active">
+        <h1>Загрузка Артёма...</h1>
+        <!-- https://drive.google.com/uc?export=view&id=1jCIfnoJCIT9XdLnoB_95U5LSmyiFi_1z -->
+        <img src="https://drive.google.com/uc?export=view&id=1jCIfnoJCIT9XdLnoB_95U5LSmyiFi_1z" style="max-width: 100%; max-height: 180px; border-radius: 10px; object-fit: cover;">
+        <div class="progress-bar"><div id="progress"></div></div>
+        <div id="loading-text" style="height: 40px; font-size: 0.9em; font-family: monospace;">Инициализация...</div>
+    </div>
+
+    <!-- ЭКРАН 2: Перетаскивание -->
+    <div id="screen-drag" class="screen">
+        <h2>Задание 1: Дотащи себя до ёлки</h2>
+        <p style="font-size: 0.9em;">Зажми своё фото и тащи к ёлке. Обходи мандарины и бургеры!</p>
+        
+        <div id="play-area">
+            <div id="target">🎄</div>
+            <!-- https://drive.google.com/uc?export=view&id=1ay9IWeexKmK4jhW6dUkvfDWyfw1VbFW4 -->
+            <img src="https://drive.google.com/uc?export=view&id=1ay9IWeexKmK4jhW6dUkvfDWyfw1VbFW4" id="artem" draggable="false">
+            
+            <!-- Препятствия -->
+            <div class="obstacle" style="left: 30%; top: 20%;">🍊</div>
+            <div class="obstacle" style="left: 55%; top: 60%;">🍔</div>
+            <div class="obstacle" style="left: 40%; top: 50%;">🍊</div>
+            <div class="obstacle" style="left: 65%; top: 25%;">🍔</div>
+            <div class="obstacle" style="left: 25%; top: 70%;">🍊</div>
+        </div>
+        <p id="drag-status" style="color: #fbbf24; font-weight: bold; height: 20px;"></p>
+    </div>
+
+    <!-- ЭКРАН 3: Викторина -->
+    <div id="screen-quiz" class="screen">
+        <h2>Задание 2: Проверка на читерство</h2>
+        <p id="question-text" style="font-weight: bold;"></p>
+        <div id="options-container"></div>
+        <p id="quiz-status" style="color: #10b981; font-weight: bold; height: 20px;"></p>
+    </div>
+
+    <!-- ЭКРАН 4: Финал -->
+    <div id="screen-final" class="screen">
+        <h2>Уга Буга, Артём! 🎉</h2>
+        <p>Ты прошёл все проверки и доказал, что не читер!</p>
+        <p>Твой подарок ждёт тебя там, где прячется от телевизора...</p>
+        <p>Не за телевизором (там пусто, я проверял).<br>Не за дверью с манекеном (он не отдал).</p>
+        <h1 style="color: #fbbf24; font-size: 1.3em;">Ищи ЗА ШТОРОЙ в зале! 🎁</h1>
+        <button class="btn-green" onclick="startConfetti()">Я нашёл! 🎊</button>
+    </div>
+
+</div>
+
+<script>
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    // ЛОГИКА ЗАГРУЗКИ
+    let progress = 0;
+    const texts = [
+        "Поиск бургеров...", 
+        "Синхронизация с Майнкрафт...", 
+        "Загрузка скилла 'Уга Буга'...", 
+        "Готово! Нажми Играть!"
+    ];
+    const interval = setInterval(() => {
+        progress += Math.floor(Math.random() * 15) + 10;
+        if(progress > 100) progress = 100;
+        document.getElementById('progress').style.width = progress + '%';
+        
+        if(progress < 30) document.getElementById('loading-text').innerText = texts[0];
+        else if(progress < 60) document.getElementById('loading-text').innerText = texts[1];
+        else if(progress < 90) document.getElementById('loading-text').innerText = texts[2];
+        else document.getElementById('loading-text').innerText = texts[3];
+        
+        if(progress === 100) {
+            clearInterval(interval);
+            setTimeout(() => {
+                document.getElementById('loading-text').innerHTML = `<button onclick="showScreen('screen-drag')">Играть ▶</button>`;
+            }, 500);
+        }
+    }, 300);
+
+    // МЕХАНИКА ПЕРЕТАСКИВАНИЯ
+    const artem = document.getElementById('artem');
+    const playArea = document.getElementById('play-area');
+    const target = document.getElementById('target');
+    const status = document.getElementById('drag-status');
+    
+    let isDragging = false;
+    let startX, startY, initialLeft, initialTop;
+
+    const startDrag = (e) => {
+        isDragging = true;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        startX = clientX;
+        startY = clientY;
+        initialLeft = artem.offsetLeft;
+        initialTop = artem.offsetTop;
+        artem.style.cursor = 'grabbing';
+    };
+
+    const onDrag = (e) => {
+        if (!isDragging) return;
+        e.preventDefault(); 
+        
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        
+        let newLeft = initialLeft + (clientX - startX);
+        let newTop = initialTop + (clientY - startY);
+
+        newLeft = Math.max(0, Math.min(newLeft, playArea.clientWidth - artem.clientWidth));
+        newTop = Math.max(0, Math.min(newTop, playArea.clientHeight - artem.clientHeight));
+
+        artem.style.left = newLeft + 'px';
+        artem.style.top = newTop + 'px';
+        
+        checkCollision();
+    };
+
+    const endDrag = () => {
+        isDragging = false;
+        artem.style.cursor = 'grab';
+    };
+
+    artem.addEventListener('mousedown', startDrag);
+    document.addEventListener('mousemove', onDrag);
+    document.addEventListener('mouseup', endDrag);
+
+    artem.addEventListener('touchstart', startDrag, {passive: false});
+    document.addEventListener('touchmove', onDrag, {passive: false});
+    document.addEventListener('touchend', endDrag);
+
+    function checkCollision() {
+        const aRect = artem.getBoundingClientRect();
+        const tRect = target.getBoundingClientRect();
+        
+        const obstacles = document.querySelectorAll('.obstacle');
+        obstacles.forEach(obs => {
+            const oRect = obs.getBoundingClientRect();
+            if (aRect.left < oRect.right && aRect.right > oRect.left && aRect.top < oRect.bottom && aRect.bottom > oRect.top) {
+                status.innerText = "Ой! Препятствие отбросило тебя назад!";
+                artem.style.left = '10px';
+                artem.style.top = '130px';
+                setTimeout(() => { status.innerText = ""; }, 2000);
+            }
+        });
+
+        if (aRect.left < tRect.right && aRect.right > tRect.left && aRect.top < tRect.bottom && aRect.bottom > tRect.top) {
+            artem.style.display = 'none';
+            status.innerText = "Уга Буга! Ты у ёлки!";
+            setTimeout(() => {
+                showScreen('screen-quiz');
+                loadQuestion();
+            }, 1000);
+        }
+    }
+
+    // ВИКТОРИНА
+    const questions = [
+        { q: "Что делает Артём 1 января в 13:00?", options: ["Спит", "Играет в Роблокс", "Спит и играет одновременно (талант!)"], correct: 2 },
+        { q: "В какой игре нельзя читерить?", options: ["Везде", "Только в Доте 2", "Только в Геометридаш"], correct: 0 },
+        { q: "Твой главный новогодний скилл?", options: ["Строить базу в Майнкрафте", "Побеждать читеров", "Находить подарки"], correct: 2 }
+    ];
+    let currentQ = 0;
+    
+    function loadQuestion() {
+        const q = questions[currentQ];
+        document.getElementById('question-text').innerText = q.q;
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        document.getElementById('quiz-status').innerText = '';
+        q.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'quiz-option';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(index, btn);
+            container.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selected, btn) {
+        const q = questions[currentQ];
+        if (selected === q.correct) {
+            btn.classList.add('correct');
+            document.getElementById('quiz-status').innerText = "Верно! +100 к скиллу!";
+            setTimeout(() => {
+                currentQ++;
+                if (currentQ < questions.length) loadQuestion();
+                else { showScreen('screen-final'); startConfetti(); }
+            }, 1000);
+        } else {
+            btn.classList.add('wrong');
+            document.getElementById('quiz-status').innerText = "Несправедливо! Попробуй ещё 😄";
+            setTimeout(() => { btn.classList.remove('wrong'); }, 1000);
+        }
+    }
+
+    // КОНФЕТТИ
+    function startConfetti() {
+        const colors = ['#fbbf24', '#3b82f6', '#10b981', '#ef4444', '#a855f7'];
+        for (let i = 0; i < 50; i++) {
+            const c = document.createElement('div');
+            c.className = 'confetti';
+            c.style.left = Math.random() * 100 + 'vw';
+            c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            c.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            c.style.animationDelay = Math.random() * 2 + 's';
+            document.body.appendChild(c);
+            setTimeout(() => c.remove(), 5000);
+        }
+    }
+</script>
+</body>
+</html>
